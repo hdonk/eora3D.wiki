@@ -17,25 +17,28 @@ I've written the software to work in three phases, as documented further down. I
 * * *
 
 # Startup
-
+Linux:
 The application is released as a compressed tar file for Linux. Just extract it in to your chosen directory, and run:  
 run_eora3D_4k.sh - Scaled main app for 4k displays  
 run_eora3D.sh - Normal main app  
-run_pointcloudviewer.sh - The point cloud viewer, which the main app send the data to, to display
+run_pointcloudviewer.sh - The point cloud viewer, which the main app sends the data to, to display
 
 Keep an eye on the console output - I've not created error/message dialogs for all the problem situations.
+
+Windows 10:
+Extract the zip file somewhere, then run the app by double clicking on run_eora3D_java.bat file.
 
 * * *
 
 # Main window
 
-On startup the app will kick off a BLE scan. I'm finding on Linux/bluez, the turntable & turret will be detected if present, but you have to rescan to get a successful connection. So you may have to rescan a couple of times.
+After startup kick off a BLE scan. I'm finding on Linux/bluez, the turntable & turret will be detected if present, but you have to rescan to get a successful connection. So you may have to rescan a couple of times.
 
-If you plug/unplug a camera, you may have to rescan the cameras
+If you plug/unplug a camera, you may have to relist the cameras
 
 The IP Camera option will use the URL to retrieve a single image from your camera. I'm using 'IP Camera' from the Android app store, which works well. It allows you to manually kick off the focus, so you can force focus on the object you're scanning.
 
-The app will request the resolution in the config, but will update to what is provided by the camera in the config afterwards.
+The app will request the resolution in the config, but will update to what is provided by the camera in the config afterwards. Make sure the config and the capture image resolution are the same, otherwise you'll get weird offsets, especially when trying to register turntable scans.
 
 * * *
 
@@ -50,6 +53,7 @@ It is also accessible from all the sub menus. You can save and load the data fro
 # Calibration
 
 The calibration process is used to determine the focal length of the lens on your phone. It'll depend on the resolution you're scanning in as well. Use the Eora calibration card for this. Get it ligned up so that all four corner spots are green, then click the Calibrate button. The app will then measure the angle at which the dots are detected by the camera/laser.
+If you don't think the automated system gives accurate results, set up the calibration card with this dialog, then go to the scan dialog. In the scan dialog, use the start or end test buttons to position the laser so it just intersects the left hand of the black dots. That is the left hand most and right hand most black dots. These two numbers are the 'Detection Angle Left' and 'Detection Angle Right' numbers, and the accuracy of these will determine the accuracy of the scan when converting from laser angle + screen position to 3D during the Model Generation phase.
 
 * * *
 
@@ -59,7 +63,7 @@ The scan process will take a colour map photo - with a pause to turn the lights 
 
 The turntable scan does the same as the single scan, but uses the turntable to scan multiple times at different angles. The app does a full turn of the model to get the colour map, before giving the lights off option, hence the reason there are only limited stops that give a full 360 degree turn to the table.
 
-Some of this is more are than science - it appears plastics that flouresce under laser light give weird scans, but reflective materials can give good scans with some noise
+Some of this is more are than science - it appears plastics that fluoresce under laser light give weird scans, but reflective materials can give good scans with some noise. I'm going to try isopropyl alcohol with a suspension of 40% talc to spray the model, after the colour map scan (matching lights out!) to get a better scan... We shall see.
 
 * * *
 
@@ -67,24 +71,23 @@ Some of this is more are than science - it appears plastics that flouresce under
 
 This is where all the magic occurs. By using the calibration angles, and the scanned images, and some maths, the 3D coordinates of the object you're scanning can be determined.
 
-If you're running the point cloud viewer, the data will be sent across and displayed as you run the model generation. If you run the turntable model generation, the whole model is sent, in different layers. You can then use the Z offset to get the correct rotation point to do the merge rotation. If you find you need more than 1 point on the X axis, it probably means something's gone wrong with the horizontal camera resolution in the config. It should match the width of the captured images. Yes, I really should fix it to be updated when the images are loaded...
+If you're running the point cloud viewer, the data will be sent across and displayed as you run the model generation. On Windows the point cloud viewer is integrated. If you run the turntable model generation, the whole model is sent, in different layers. You can then use the Z offset to get the correct rotation point to do the merge rotation. If you find you need more than 1 point on the X axis, it probably means something's gone wrong with the horizontal camera resolution in the config. It should match the width of the captured images. Yes, I really should fix it to be updated when the images are loaded...
 
-When the analysis is complete, I'd suggest you hit the export button. This'll create .ply files with each layer in the e3d_caps directory. This can then be re-imported in to the app to
+When the analysis is complete, I'd suggest you hit the export button. This'll create .ply files with each layer in the e3d_caps directory. This can then be re-imported in to the app to play with the Z, X & Y offset.
+You should only have to move the X offset one or two pixels. Getting the 'X' on the turntable aligned with the red line on the display accurately should remove the need to change the X offset from 0. The Y offset is used in effect to determine how far back from the camera the center of the turntable is. As you get this number closer to correct, you should see the separate turntable images merge. The Z offset is just to help with viewing.
 
-play with the Z, X & Y offset.
+When you're happy and want a single translated, rotated & merged ply file, use the Export merged button.
 
-When you're happy and want a single translated, rotated & merged ply file, use the Export merged button
+Todo: Really ought to be able to export the different layers with the transforms applied, so you can improve the registration in your favourite mesh tool.
 
 * * *
 
 # Last thoughts
 
-I'm going to be making further changes (I suspected) to the app as I use it and figure our better ways of laser detection, etc. I'm also planning on working on Windows 10 ble support next
-
-- everything should currently work currently in Windows 10 except that.
+I'm going to be making further changes (I suspected) to the app as I use it and figure our better ways of laser detection, etc. 
 
 I'll also (probably) keep improving this doc.
 
-So, best of luck in your scanning. And please post any results (good or bad!) to the Facebook group.
+So, best of luck in your scanning. And please post any results (good or bad!) to the Facebook group. And raise issues in the github tracker. And contribute to my tip jar ;)
 
 * * *
